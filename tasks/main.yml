@@ -1,0 +1,45 @@
+---
+# Create .htpasswd file using openssl (already installed on the system)
+- name: Create htpasswd file for basic auth using openssl
+  shell: |
+    {% if item.value.basic_auth_users | default([]) | length > 0 %}
+    rm -f {{ www_root }}/{{ item.key }}/.htpasswd
+    {% for user in item.value.basic_auth_users | default([]) %}
+    echo "{{ user.name }}:$(openssl passwd -apr1 '{{ user.password }}')" >> {{ www_root }}/{{ item.key }}/.htpasswd
+    {% endfor %}
+    {% endif %}
+  when: 
+    - item.value.basic_auth | default(false)
+    - item.value.basic_auth_users | default([]) | length > 0
+  no_log: true  # Don't log passwords in Ansible output
+
+- name: Set correct permissions on htpasswd file
+  file:
+    path: "{{ www_root }}/{{ item.key }}/.htpasswd"
+    owner: root
+    group: www-data
+    mode: '0640'
+  when: item.value.basic_auth | default(false)
+
+- name: Add basic auth configuration to Nginx
+  template:
+    src: wordpress-site-basic-auth.conf.j2
+    dest: "{{ nginx_path }}/includes.d/{{ item.key }}/basic-auth.conf"
+    owner: root
+    group: root
+    mode: 0644
+  when: item.value.basic_auth | default(false)
+  notify: reload nginx
+
+- name: Remove basic auth configuration if disabled
+  file:
+    path: "{{ nginx_path }}/includes.d/{{ item.key }}/basic-auth.conf"
+    state: absent
+  when: not (item.value.basic_auth | default(false))
+  notify: reload nginx
+
+- name: Remove htpasswd file if basic auth disabled
+  file:
+    path: "{{ www_root }}/{{ item.key }}/.htpasswd"
+    state: absent
+  when: not (item.value.basic_auth | default(false))

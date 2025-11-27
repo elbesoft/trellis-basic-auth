@@ -1,0 +1,6 @@
+---
+# Default variables for trellis-basic-auth role
+# These can be overridden in your wordpress_sites.yml
+
+# basic_auth: false
+# basic_auth_users: []

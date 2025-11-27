@@ -1,0 +1,5 @@
+# {{ ansible_managed }}
+
+# Basic Authentication for {{ item.key }}
+auth_basic "Restricted Access - {{ item.key }}";
+auth_basic_user_file {{ www_root }}/{{ item.key }}/.htpasswd;

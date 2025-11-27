@@ -1,0 +1,19 @@
+---
+galaxy_info:
+  author: Elbesoft
+  description: Basic HTTP authentication for Trellis WordPress sites
+  license: MIT
+  min_ansible_version: 2.9
+  platforms:
+    - name: Ubuntu
+      versions:
+        - focal
+        - jammy
+  galaxy_tags:
+    - trellis
+    - wordpress
+    - security
+    - nginx
+    - authentication
+
+dependencies: []
